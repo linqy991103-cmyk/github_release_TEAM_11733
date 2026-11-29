@@ -1,0 +1,21 @@
+# Official Competition Data & Cached Intermediate Artifacts (NEVER commit per NDA)
+data/
+work/
+summit/
+*.csv
+*.sgf
+*.npz
+*.npy
+*.pkl
+*.pt
+*.pth
+*.ckpt
+*.cbm
+*.zip
+*.tar.gz
+*.mhtml
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.vscode/
+.DS_Store

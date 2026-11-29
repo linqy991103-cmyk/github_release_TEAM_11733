@@ -1,0 +1,28 @@
+=== GitHub 上傳與 Release 權重掛載操作指南 ===
+
+【步驟一：建立 GitHub 公開 Repository】
+1. 登入 GitHub 建立新 Repository，例如：`AICUP2026-GoRank-TEAM11733`（請設為 Public 以確保評審能直接點閱）。
+
+【步驟二：推送乾淨程式碼（已自動排除所有官方資料集與大檔）】
+在 PowerShell 執行：
+  cd D:\圍棋\分支B\github_release_TEAM_11733
+  git init
+  git add .
+  git status   # 確認完全沒有任何 .csv / .npz / .pt 檔案！
+  git commit -m "AI CUP 2026 Go Rank Prediction - TEAM_11733 (Private #23)"
+  git branch -M main
+  git remote add origin https://github.com/<您的帳號>/AICUP2026-GoRank-TEAM11733.git
+  git push -u origin main
+
+【步驟三：將 B510 五折自訓權重掛載至 GitHub Releases】
+1. 進入 GitHub Repo 頁面右側「Releases」→「Create a new release」
+2. Tag version 填 `v1.0.0-b510-weights`
+3. 將以下 5 個已訓練權重檔拖曳上傳至 Release Assets（各 26.1 MB，合計 130.5 MB）：
+   - D:\圍棋\分支B\work\b510_prod\b510_kg_fold0.pt
+   - D:\圍棋\分支B\work\b510_prod\b510_kg_fold1.pt
+   - D:\圍棋\分支B\work\b510_prod\b510_kg_fold2.pt
+   - D:\圍棋\分支B\work\b510_prod\b510_kg_fold3.pt
+   - D:\圍棋\分支B\work\b510_prod\b510_kg_fold4.pt
+4. 點擊「Publish release」即大功告成！
+
+【步驟四：把 GitHub Repo 網址填入報告第 柒 節並重新轉存 PDF 繳交！】

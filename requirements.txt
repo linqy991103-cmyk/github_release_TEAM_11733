@@ -1,0 +1,15 @@
+# Verified Execution Environment (Python 3.12.7 + CUDA 12.1)
+# Install PyTorch CUDA 12.1 first:
+#   pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121
+torch==2.5.1
+numpy==1.26.4
+scipy==1.17.1
+pandas==2.2.2
+scikit-learn==1.9.0
+catboost==1.2.8
+numba==0.65.1
+matplotlib==3.9.2
+pillow==10.4.0
+# Optional Stage-A / GBDT baselines:
+# lightgbm>=4.0.0
+# xgboost>=2.0.0
