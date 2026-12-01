@@ -10,6 +10,7 @@ catboost==1.2.8
 numba==0.65.1
 matplotlib==3.9.2
 pillow==10.4.0
-# Optional Stage-A / GBDT baselines:
+# Fast JSON parser used in go_katago_v2.0.0.py (Stage A)
+orjson>=3.10.0
+# Optional Stage-A GBDT baseline:
 # lightgbm>=4.0.0
-# xgboost>=2.0.0
