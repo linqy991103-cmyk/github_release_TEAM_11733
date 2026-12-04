@@ -8,9 +8,9 @@
 
 ---
 
-## 1. 專案總覽與多 AI 協作研發歷程
+## 1. 專案總覽與架構摘要
 
-本專案針對 AI CUP 2026 競賽二「從圍棋棋譜預測玩家棋力等級」（10 級：`D..6D`，共 1,000,000 盤訓練譜、800 道官方測試題），在消費級雙機 GPU（RTX 3080 10 GB ＋ RTX 3060 Ti 8 GB）資源限制下，採「人類領域決策把關 × 三代 AI 接力協作（ChatGPT → Claude → Gemini）」構建雙階段混合架構：
+本專案針對 AI CUP 2026 競賽二「從圍棋棋譜預測玩家棋力等級」（10 級：`D..6D`，共 1,000,000 盤訓練譜、800 道官方測試題），在消費級雙機 GPU（RTX 3080 10 GB ＋ RTX 3060 Ti 8 GB）資源限制下，依開發階段分工並結合生成式 AI（ChatGPT、Claude、Gemini）輔助程式實作與除錯，構建雙階段混合架構：
 
 - **Stage A (`phase1_chatgpt/` + `phase2_claude/`)**：建立 19×19 Numba 棋盤規則特徵與 NB 模型、1M 盤自訓 ResCNN（`v3.0/v3.1/v4.0`）、KataGo `1-visit` 物理失目特徵、HumanSL 6+4 profiles、中研院 ICLR 2025 Strength Estimator (`SE∞`) 與凍結全部手棋力頭 `fthall`。
 - **Stage 1 表徵微調 (`B510`, `phase3_branchB/`)**：提出 **Dual-Tail Tail-Unfrozen KataGo Conditional Policy**（解凍 `b18c384nbt-humanv0` Blocks 14–17 並保留凍結教師尾、L2=50 錨定、FP32 無捷徑 `ResidualCondPolHead` 與解耦關鍵手精度權重門 `w_m`）。
@@ -40,10 +40,10 @@ pip install -r requirements.txt
 
 > **保密規範提醒**：依 AI CUP 官方規則，本 Repository **不包含** 競賽官方資料集（`train_*.csv`、`rank_prediction_test_*.csv`）。請向主辦單位合法取得資料集後依下列路徑放置。
 
-### 3.1 資料目錄與原開發機路徑說明（跨機重現必讀）
-原開發環境採 Windows 本機固定路徑常數（集中於各腳本檔頭的 `DATA_DIR` / `OUT_DIR` / `WORK_DIR` / `CODE_DIR` / `CLAUDE_DIR` 等變數）：
+### 3.1 資料目錄結構與路徑設定說明（跨機重現必讀）
+各腳本頂部定義可調整之工作目錄常數（`DATA_DIR` / `OUT_DIR` / `WORK_DIR` / `CODE_DIR` / `CLAUDE_DIR` 等），整體目錄層級對應單一工作根目錄 `<WORKSPACE_ROOT>/`：
 ```text
-D:/圍棋/
+<WORKSPACE_ROOT>/
 ├── Data_set/棋力預測/
 │   ├── train/train_D.csv ... train_6D.csv      # 官方訓練集 100 萬盤
 │   └── test/
@@ -57,7 +57,7 @@ D:/圍棋/
 │   └── work_v10.6/fthall_train.npz, fthall_test.npz
 └── 分支B/work/                                 # dense_hs_B220, B300, b3_meta_folds, B450, B510 權重與快取
 ```
-> 若於其他主機／作業系統重現，請先調整各腳本頂部的目錄常數；並建議於執行時將 `src/phase1_chatgpt/`、`src/phase2_claude/` 或 `src/phase3_branchB/` 設為工作目錄（或加入 `PYTHONPATH`），確保同目錄模組可正確匯入。另原 Stage A 與 `run_all.py` 會呼叫本地已編譯之 `katago.exe` (`artifacts_v5.0.0-alpha.1/external/`) 配合 `b18c384nbt-humanv0.bin.gz`；若無預先產出之中間檔，可先執行 `run_all.py` 或依下表順序完整重建。
+> 為了完整保留競賽提交與複審時之程式碼一致性，各 `.py` 腳本頂部仍保留開發主機之預設目錄常數；若於其他主機或作業系統重現，請先將各腳本檔頭的目錄常數修改為實際的 `<WORKSPACE_ROOT>` 對應路徑，並建議於執行時將 `src/phase1_chatgpt/`、`src/phase2_claude/` 或 `src/phase3_branchB/` 設為工作目錄（或加入 `PYTHONPATH`），確保同目錄模組可正確匯入。另原 Stage A 與 `run_all.py` 會呼叫本地已編譯之 `katago` 執行檔（`artifacts_v5.0.0-alpha.1/external/`）配合 `b18c384nbt-humanv0.bin.gz`；若無預先產出之中間檔，可先執行 `run_all.py` 或依下表順序完整重建。
 
 ### 3.2 外部開源預訓練權重與下載來源
 1. **KataGo HumanSL (`b18c384nbt-humanv0.ckpt`)**（MIT License）：執行 `python src/phase3_branchB/branchB_B500_setup_katago.py` 將自動下載官方 KataGo `v1.15.0` Release 權重與 `katago` PyTorch 原始碼。
@@ -65,7 +65,7 @@ D:/圍棋/
 3. **ICLR 2025 Strength Estimator (`se_go.pt` / `se_infty_go.pt`)**：公開於 Chun-Jung Chen, Chung-Chin Shih, Ti-Rong Wu (ICLR 2025)《Strength Estimation and Human-Like Strength Adjustment in Games》，論文見 [`arXiv:2502.17109`](https://arxiv.org/abs/2502.17109)。
 
 ### 3.3 本隊自訓權重檔（GitHub Releases）
-- 依 NDA 與 GitHub 單檔容量建議，本 Repository 程式碼分支不直接納入二進位權重檔；五折 `B510` Dual-Tail 自訓權重 **`b510_kg_fold0.pt` ~ `b510_kg_fold4.pt`**（每檔 26.1 MB，共 130.5 MB）已發佈於本專案 **GitHub Releases (`v1.0.0-b510-weights`)**，下載後放置於 `D:/圍棋/分支B/work/b510_prod/`（或自訂 `OUT_DIR`）即可跳過 Stage 1 微調直接進行 `B510` 推論。
+- 依 NDA 與 GitHub 單檔容量建議，本 Repository 程式碼分支不直接納入二進位權重檔；五折 `B510` Dual-Tail 自訓權重 **`b510_kg_fold0.pt` ~ `b510_kg_fold4.pt`**（每檔 26.1 MB，共 130.5 MB）已發佈於本專案 **GitHub Releases (`v1.0.0-b510-weights`)**，下載後放置於 `<WORKSPACE_ROOT>/分支B/work/b510_prod/`（或自訂 `OUT_DIR`）即可跳過 Stage 1 微調直接進行 `B510` 推論。
 
 ---
 
